@@ -40,9 +40,9 @@ export function QuestBoard({ stage, units, shots, visible, bg, onTap }: Props) {
       {bg && (
         <image
           href={bg.image}
-          x={0}
+          x={-((bg.left ?? 0) / 100) * ((BOARD.width * 100) / (bg.wshown ?? 100))}
           y={-(bg.top / 100) * ((H * 100) / bg.shown)}
-          width={BOARD.width}
+          width={(BOARD.width * 100) / (bg.wshown ?? 100)}
           height={(H * 100) / bg.shown}
           preserveAspectRatio="none"
           opacity={0.9}

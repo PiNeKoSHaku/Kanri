@@ -5,10 +5,8 @@ import type { Quest, Stage } from './types'
  * ステージごとの敵・ギミックの位置はスクショから入れる（layoutPending）。
  * 立ち回りのメモは攻略記事より。数値は参考値。
  */
-const BOSS_BOARD_HEIGHT = 114
 const stage = (no: number, label: string | undefined, goal: string, tips: string[]): Stage => ({
   no,
-  boardHeight: [4, 6, 7, 8].includes(no) ? BOSS_BOARD_HEIGHT : undefined,
   label,
   enemies: [],
   objects: [],
@@ -36,28 +34,28 @@ export const philosophia: Quest = {
   stages: [
     {
       ...stage(1, undefined, '左下と右上のゾンビ2体に同時に触れてから、地雷を持って本を攻撃', ['左下と右上のゾンビ2体は同時処理が必要。','本に触れる前にゾンビに触れ、本は最後に触れる（ダメージリンクで本のダメージがゾンビに分かれる）。','ほかの雑魚に触れるとダメージが分散するので触れない。','角から引っ張るルートが安定。']),
-      // 1戦目は実機スクショ（幅828、盤面の上端y=205）から起こした値。盤面幅=100。
+      // 1戦目は実機スクショ（幅828）から起こした値。壁の内側（x=26〜795, y=325〜1203）を 100×114 とする。
       layoutPending: false,
       enemies: [
-        { id: 'book', name: '本', role: 'book', x: 50.1, y: 58.6, r: 6, mineBoost: true, after: ['z3', 'z4'], last: true },
-        { id: 'e1', name: '雑魚', role: 'mob', x: 50.7, y: 27.2, r: 8, avoid: true },
-        { id: 'e2', name: '雑魚', role: 'mob', x: 9.7, y: 39.3, r: 8, avoid: true },
-        { id: 'z3', name: 'ゾンビ', role: 'mob', x: 9.7, y: 75.5, r: 7, linkGroup: 'ゾンビ2体' },
-        { id: 'z4', name: 'ゾンビ', role: 'mob', x: 91.8, y: 40.5, r: 7, linkGroup: 'ゾンビ2体' },
-        { id: 'e5', name: '雑魚', role: 'mob', x: 91.8, y: 75.5, r: 8, avoid: true },
-        { id: 'e6', name: '雑魚', role: 'mob', x: 50.7, y: 90.0, r: 8, avoid: true },
+        { id: 'book', name: '本', role: 'book', x: 50.6, y: 47.5, r: 6, mineBoost: true, after: ['z3', 'z4'], last: true },
+        { id: 'e1', name: '雑魚', role: 'mob', x: 51.2, y: 13.7, r: 8, avoid: true },
+        { id: 'e2', name: '雑魚', role: 'mob', x: 7.0, y: 26.7, r: 8, avoid: true },
+        { id: 'z3', name: 'ゾンビ', role: 'mob', x: 7.0, y: 65.7, r: 7, linkGroup: 'ゾンビ2体' },
+        { id: 'z4', name: 'ゾンビ', role: 'mob', x: 95.4, y: 28.0, r: 7, linkGroup: 'ゾンビ2体' },
+        { id: 'e5', name: '雑魚', role: 'mob', x: 95.4, y: 65.7, r: 8, avoid: true },
+        { id: 'e6', name: '雑魚', role: 'mob', x: 51.2, y: 81.3, r: 8, avoid: true },
       ],
       objects: [
-        { type: 'warp', x: 23.6, y: 93.0, r: 6 },
-        { type: 'warp', x: 76.1, y: 93.0, r: 6 },
-        { type: 'warp', x: 6.6, y: 106.3, r: 6 },
-        { type: 'warp', x: 93.6, y: 106.3, r: 6 },
-        { type: 'warp', x: 39.3, y: 109.3, r: 6 },
-        { type: 'warp', x: 59.8, y: 109.3, r: 6 },
-        { type: 'mine', x: 32.9, y: 42.3 },
-        { type: 'mine', x: 67.3, y: 42.3 },
-        { type: 'mine', x: 32.9, y: 76.1 },
-        { type: 'mine', x: 67.3, y: 76.1 },
+        { type: 'warp', x: 22.0, y: 84.5, r: 6 },
+        { type: 'warp', x: 78.5, y: 84.5, r: 6 },
+        { type: 'warp', x: 3.8, y: 98.8, r: 6 },
+        { type: 'warp', x: 97.4, y: 98.8, r: 6 },
+        { type: 'warp', x: 38.9, y: 102.1, r: 6 },
+        { type: 'warp', x: 61.0, y: 102.1, r: 6 },
+        { type: 'mine', x: 32.0, y: 29.9 },
+        { type: 'mine', x: 69.1, y: 29.9 },
+        { type: 'mine', x: 32.0, y: 66.3 },
+        { type: 'mine', x: 69.1, y: 66.3 },
       ],
     },
     {

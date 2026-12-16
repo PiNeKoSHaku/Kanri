@@ -53,6 +53,10 @@ export interface QuestBg {
   top: number
   /** 画像の縦の何%を盤面として使うか */
   shown: number
+  /** 画像の左から何%を切り捨てるか（省略時0） */
+  left?: number
+  /** 画像の横の何%を盤面として使うか（省略時100） */
+  wshown?: number
 }
 
 export const db = new Dexie('kanri') as Dexie & {
