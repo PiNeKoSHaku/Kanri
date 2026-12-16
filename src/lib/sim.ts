@@ -99,6 +99,14 @@ export function simulate(stage: Stage, shot: ShotInput): ShotResult {
   }
   path.push({ x, y })
 
+  const groups = new Map<string, string[]>()
+  for (const e of stage.enemies) if (e.linkGroup) groups.set(e.linkGroup, [...(groups.get(e.linkGroup) ?? []), e.id])
+  for (const [name, ids] of groups) {
+    if (ids.every((id) => hit.has(id))) {
+      score += 30
+      notes.push(`${name}を同時に処理`)
+    }
+  }
   if (collected > 0) score += collected * 3
   if (bookAfterMines.length) notes.push(`地雷${mines}個持ちで本に当たる`)
   if (warped) score -= 15

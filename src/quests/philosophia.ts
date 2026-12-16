@@ -33,17 +33,17 @@ export const philosophia: Quest = {
   ],
   stages: [
     {
-      ...stage(1, undefined, 'ゾンビ2体に触れてから、地雷を持って本を攻撃', ['角から引っ張るルートが安定。']),
+      ...stage(1, undefined, '左下と右上のゾンビ2体に同時に触れてから、地雷を持って本を攻撃', ['左下と右上のゾンビは同時処理が必要（ダメージリンク）。','角から引っ張るルートが安定。']),
       // 位置は攻略動画のスクショから目測で起こした値（盤面幅=100）。要確認。
       layoutPending: false,
       enemies: [
         { id: 'book', name: '本', role: 'book', x: 50.6, y: 46.2, r: 6, mineBoost: true },
-        { id: 'z1', name: 'ゾンビ', role: 'mob', x: 50.6, y: 14.6, r: 7 },
-        { id: 'z2', name: 'ゾンビ', role: 'mob', x: 10.1, y: 27.2, r: 7 },
-        { id: 'z3', name: 'ゾンビ', role: 'mob', x: 10.1, y: 62.7, r: 7 },
-        { id: 'z4', name: 'ゾンビ', role: 'mob', x: 90.5, y: 27.2, r: 7 },
-        { id: 'z5', name: 'ゾンビ', role: 'mob', x: 90.5, y: 61.4, r: 7 },
-        { id: 'z6', name: 'ゾンビ', role: 'mob', x: 50.6, y: 77.8, r: 7 },
+        { id: 'e1', name: '雑魚', role: 'mob', x: 50.6, y: 14.6, r: 7 },
+        { id: 'e2', name: '雑魚', role: 'mob', x: 10.1, y: 27.2, r: 7 },
+        { id: 'z3', name: 'ゾンビ', role: 'mob', x: 10.1, y: 62.7, r: 7, linkGroup: 'ゾンビ2体' },
+        { id: 'z4', name: 'ゾンビ', role: 'mob', x: 90.5, y: 27.2, r: 7, linkGroup: 'ゾンビ2体' },
+        { id: 'e5', name: '雑魚', role: 'mob', x: 90.5, y: 61.4, r: 7 },
+        { id: 'e6', name: '雑魚', role: 'mob', x: 50.6, y: 77.8, r: 7 },
       ],
       objects: [
         { type: 'warp', x: 22.2, y: 82.3, r: 5 },
