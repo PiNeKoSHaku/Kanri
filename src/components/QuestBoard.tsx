@@ -21,37 +21,39 @@ interface Props {
   onTap: (p: Point) => void
 }
 
-/** 盤面のSVG。クリック/タップした位置を盤面座標で返す。 */
+/** 盤面のSVG。クリック/タップした位置を盤面座標で返す。
+ * 背景があるときは、写真をそのままの大きさ・縦横比で表示し、盤面（敵や軌道など）を写真の上の
+ * 壁の内側に重ねる。写真は拡大・切り取りしない。 */
 export function QuestBoard({ stage, units, shots, visible, bg, drag, onTap }: Props) {
   const H = BOARD.height
+  const photo = bg?.aspect ? bg : undefined
+  const photoH = photo ? BOARD.width * (photo.aspect as number) : H
+  // 盤面を写真の上に置く位置と大きさ（写真の幅=100として）
+  const sc = photo ? (photo.wshown ?? 100) / 100 : 1
+  const ox = photo ? photo.left ?? 0 : 0
+  const oy = photo ? (photo.top / 100) * photoH : 0
   const tap = (e: React.PointerEvent<SVGSVGElement>) => {
     const svg = e.currentTarget
     const rect = svg.getBoundingClientRect()
-    onTap({
-      x: ((e.clientX - rect.left) / rect.width) * BOARD.width,
-      y: ((e.clientY - rect.top) / rect.height) * H,
-    })
+    const vx = ((e.clientX - rect.left) / rect.width) * BOARD.width
+    const vy = ((e.clientY - rect.top) / rect.height) * photoH
+    onTap({ x: (vx - ox) / sc, y: (vy - oy) / sc })
   }
   return (
     <svg
-      viewBox={`0 0 ${BOARD.width} ${H}`}
+      viewBox={`0 0 ${BOARD.width} ${photoH}`}
       className="quest-board"
       style={drag ? { touchAction: 'none' } : undefined}
       onPointerDown={tap}
       onPointerMove={(e) => drag && e.buttons === 1 && tap(e)}
     >
-      <rect width={BOARD.width} height={H} fill="#3a3a44" />
-      {bg && (
-        <image
-          href={bg.image}
-          x={-((bg.left ?? 0) / 100) * ((BOARD.width * 100) / (bg.wshown ?? 100))}
-          y={-(bg.top / 100) * ((H * 100) / bg.shown)}
-          width={(BOARD.width * 100) / (bg.wshown ?? 100)}
-          height={(H * 100) / bg.shown}
-          preserveAspectRatio="none"
-          opacity={0.9}
-        />
+      {photo ? (
+        <image href={photo.image} x={0} y={0} width={BOARD.width} height={photoH} preserveAspectRatio="none" />
+      ) : (
+        <rect width={BOARD.width} height={H} fill="#3a3a44" />
       )}
+      <g transform={`translate(${ox} ${oy}) scale(${sc})`}>
+        {photo && <rect width={BOARD.width} height={H} fill="none" stroke="#fff" strokeWidth={0.4} strokeDasharray="2 1" opacity={0.7} />}
       {stage.objects.map((o, i) =>
         o.type === 'warp' ? (
           <circle key={i} cx={o.x} cy={o.y} r={o.r} fill="#6b2fd1" opacity={0.85} />
@@ -83,6 +85,7 @@ export function QuestBoard({ stage, units, shots, visible, bg, drag, onTap }: Pr
           <text x={u.x} y={u.y + 1.3} textAnchor="middle" fontSize={4} fill="#fff" fontWeight="bold">{u.slot + 1}</text>
         </g>
       ))}
+      </g>
     </svg>
   )
 }
