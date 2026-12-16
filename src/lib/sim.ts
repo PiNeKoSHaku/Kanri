@@ -1,4 +1,4 @@
-import { BOARD, UNIT_RADIUS, type AbilityId, type Point, type Stage } from '../quests/types'
+import { BOARD, UNIT_RADIUS, boardHeightOf, type AbilityId, type Point, type Stage } from '../quests/types'
 
 /** 貫通：敵をすり抜ける（壁だけ反射）。反射：敵でも跳ね返る。 */
 export type ShotType = 'pierce' | 'bounce'
@@ -60,7 +60,7 @@ export function simulate(stage: Stage, shot: ShotInput): ShotResult {
     if (x < r) { x = r; dx = Math.abs(dx); sides.add('left'); bent = true }
     if (x > BOARD.width - r) { x = BOARD.width - r; dx = -Math.abs(dx); sides.add('right'); bent = true }
     if (y < r) { y = r; dy = Math.abs(dy); sides.add('top'); bent = true }
-    if (y > BOARD.height - r) { y = BOARD.height - r; dy = -Math.abs(dy); sides.add('bottom'); bent = true }
+    if (y > boardHeightOf(stage) - r) { y = boardHeightOf(stage) - r; dy = -Math.abs(dy); sides.add('bottom'); bent = true }
 
     stage.objects.forEach((o, i) => {
       if (o.type === 'mine' && !taken.has(i) && Math.hypot(x - o.x, y - o.y) < r + 2) {
