@@ -1,5 +1,5 @@
 import type { QuestBg } from '../db'
-import { BOARD, UNIT_RADIUS, type Point, type Stage } from '../quests/types'
+import { BOARD, UNIT_RADIUS, boardHeightOf, type Point, type Stage } from '../quests/types'
 import type { ShotResult } from '../lib/sim'
 
 export interface PlacedUnit extends Point {
@@ -21,28 +21,29 @@ interface Props {
 
 /** 盤面のSVG。クリック/タップした位置を盤面座標で返す。 */
 export function QuestBoard({ stage, units, shots, visible, bg, onTap }: Props) {
+  const H = boardHeightOf(stage)
   const tap = (e: React.PointerEvent<SVGSVGElement>) => {
     const svg = e.currentTarget
     const rect = svg.getBoundingClientRect()
     onTap({
       x: ((e.clientX - rect.left) / rect.width) * BOARD.width,
-      y: ((e.clientY - rect.top) / rect.height) * BOARD.height,
+      y: ((e.clientY - rect.top) / rect.height) * H,
     })
   }
   return (
     <svg
-      viewBox={`0 0 ${BOARD.width} ${BOARD.height}`}
+      viewBox={`0 0 ${BOARD.width} ${H}`}
       className="quest-board"
       onPointerDown={tap}
     >
-      <rect width={BOARD.width} height={BOARD.height} fill="#3a3a44" />
+      <rect width={BOARD.width} height={H} fill="#3a3a44" />
       {bg && (
         <image
           href={bg.image}
           x={0}
-          y={-(bg.top / 100) * ((BOARD.height * 100) / bg.shown)}
+          y={-(bg.top / 100) * ((H * 100) / bg.shown)}
           width={BOARD.width}
-          height={(BOARD.height * 100) / bg.shown}
+          height={(H * 100) / bg.shown}
           preserveAspectRatio="none"
           opacity={0.9}
         />

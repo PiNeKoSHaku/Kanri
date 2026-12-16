@@ -5,8 +5,10 @@ import type { Quest, Stage } from './types'
  * ステージごとの敵・ギミックの位置はスクショから入れる（layoutPending）。
  * 立ち回りのメモは攻略記事より。数値は参考値。
  */
+const BOSS_BOARD_HEIGHT = 114
 const stage = (no: number, label: string | undefined, goal: string, tips: string[]): Stage => ({
   no,
+  boardHeight: [4, 6, 7, 8].includes(no) ? BOSS_BOARD_HEIGHT : undefined,
   label,
   enemies: [],
   objects: [],
