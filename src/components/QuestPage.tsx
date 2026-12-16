@@ -32,9 +32,11 @@ export function QuestPage() {
     await db.questBg.put({
       key: bgKey,
       image: canvas.toDataURL('image/jpeg', 0.82),
-      // iPhoneの縦長スクショ（828×1792）で盤面が上から約11%、縦の約58%を占める
-      top: tall ? 11.4 : 0,
-      shown: tall ? 57.8 : 100,
+      // iPhoneの縦長スクショで、壁の内側（赤い枠の内側）が占める範囲
+      top: tall ? 18.1 : 0,
+      shown: tall ? 49 : 100,
+      left: tall ? 3.1 : 0,
+      wshown: tall ? 92.9 : 100,
     })
   }
   const stageForCalc = quest?.stages.find((s) => s.no === stageNo) ?? quest?.stages[0]
@@ -107,6 +109,8 @@ export function QuestPage() {
             {bg && (
               <>
                 <label className="row">上端 {bg.top}%<input type="range" min={0} max={30} step={0.5} value={bg.top} onChange={(e) => setBg({ top: Number(e.target.value) })} /></label>
+                <label className="row">左端 {bg.left ?? 0}%<input type="range" min={0} max={20} step={0.1} value={bg.left ?? 0} onChange={(e) => setBg({ left: Number(e.target.value) })} /></label>
+                <label className="row">横の範囲 {bg.wshown ?? 100}%<input type="range" min={60} max={100} step={0.1} value={bg.wshown ?? 100} onChange={(e) => setBg({ wshown: Number(e.target.value) })} /></label>
                 <label className="row">縦の範囲 {bg.shown}%<input type="range" min={40} max={100} step={0.5} value={bg.shown} onChange={(e) => setBg({ shown: Number(e.target.value) })} /></label>
                 <button className="danger" onClick={() => db.questBg.delete(bgKey)}>背景を消す</button>
               </>

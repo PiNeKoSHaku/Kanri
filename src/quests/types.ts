@@ -3,9 +3,9 @@
  *
  * 座標は盤面の左上を (0, 0)、右下を (BOARD.width, BOARD.height) とする。
  * 単位は「盤面の幅を100」としたときの大きさで、端末の画面サイズには依存しない。
- * 盤面の縦横比は、スマホのスクショ（幅828、盤面の高さ約1035）から 100:125。
+ * 盤面は、スクショの赤い枠（壁）の内側。縦横比は全ステージ共通で 100:114。
  */
-export const BOARD = { width: 100, height: 125 } as const
+export const BOARD = { width: 100, height: 114 } as const
 
 /** 自分の駒の半径（盤面の幅100に対して）。実際のプレイと比べて調整する。 */
 export const UNIT_RADIUS = 4.5
@@ -90,7 +90,7 @@ export type WallSide = 'top' | 'right' | 'bottom' | 'left'
 
 export interface Stage {
   no: number
-  /** 盤面の高さ（幅=100）。省略時は BOARD.height。ボス戦などは赤い枠の内側（約100:114）。 */
+  /** 盤面の高さ（幅=100）の上書き。通常は全ステージ共通の BOARD.height を使う。 */
   boardHeight?: number
   /** 「中ボス」「ボス1」など */
   label?: string
