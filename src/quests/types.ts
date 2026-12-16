@@ -88,6 +88,16 @@ export type FieldObject =
 
 export type WallSide = 'top' | 'right' | 'bottom' | 'left'
 
+/** ルート集の1件。駒の位置と、打つ方向（角度）を覚えておく。 */
+export interface Route {
+  name: string
+  note?: string
+  /** 駒1〜4の位置。slot は 0〜3。 */
+  units: { slot: number; x: number; y: number }[]
+  /** 打つ駒ごとの角度（度、右が0・下が90）と種類 */
+  shots: { slot: number; angle: number; type?: 'pierce' | 'bounce' }[]
+}
+
 export interface Stage {
   no: number
   /** 「中ボス」「ボス1」など */
@@ -100,6 +110,8 @@ export interface Stage {
     hitCharge?: number
     damageWall?: WallSide[]
   }
+  /** Claudeに頼んで登録した、既知のルート集 */
+  routes?: Route[]
   /** このステージで目指すこと（ルート計算の点数づけに使う） */
   goal?: string
   /** 攻略メモ */
