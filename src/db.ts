@@ -43,10 +43,23 @@ export interface OwnedMonster {
   createdAt: number
 }
 
+/** 攻略の盤面の背景。ゲーム画面のスクショを自分で入れる。 */
+export interface QuestBg {
+  /** `${クエストid}:${ステージ番号}` */
+  key: string
+  /** JPEGのdata URL（縮小済み） */
+  image: string
+  /** 画像の上から何%を切り捨てるか */
+  top: number
+  /** 画像の縦の何%を盤面として使うか */
+  shown: number
+}
+
 export const db = new Dexie('kanri') as Dexie & {
   monsters: EntityTable<Monster, 'id'>
   photos: EntityTable<Photo, 'id'>
   owned: EntityTable<OwnedMonster, 'id'>
+  questBg: EntityTable<QuestBg, 'key'>
 }
 
 db.version(1).stores({
@@ -87,3 +100,5 @@ db.version(2)
   })
 
 db.version(3).stores({ zukan: null })
+
+db.version(4).stores({ questBg: 'key' })
