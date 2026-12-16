@@ -39,6 +39,7 @@ export function simulate(stage: Stage, shot: ShotInput): ShotResult {
   let dy = Math.sin(shot.angle)
   const path: Point[] = [{ x, y }]
   const hit = new Set<string>()
+  const order: string[] = []
   const taken = new Set<number>()
   const sides = new Set<string>()
   const notes: string[] = []
@@ -76,10 +77,20 @@ export function simulate(stage: Stage, shot: ShotInput): ShotResult {
     for (const e of stage.enemies) {
       if (Math.hypot(x - e.x, y - e.y) < r + e.r) {
         if (!hit.has(e.id)) {
+          const early = e.after?.filter((id) => !hit.has(id)) ?? []
           hit.add(e.id)
+          order.push(e.id)
           const charge = CHARGE[Math.min(sides.size, 4)]
           if (e.role === 'book') {
-            score += 10 * (1 + mines) * charge
+            const base = 10 * (1 + mines) * charge
+            score += early.length > 0 ? base * 0.1 : base
+            if (e.after) {
+              if (early.length === 0) score += 40
+              else {
+                score -= 40
+                notes.push('先に触れるべき敵に触れる前に本に当たる')
+              }
+            }
             if (mines > 0) bookAfterMines.push(e.id)
           } else if (e.avoid) {
             score -= 20
@@ -99,6 +110,12 @@ export function simulate(stage: Stage, shot: ShotInput): ShotResult {
   }
   path.push({ x, y })
 
+  for (const e of stage.enemies) {
+    if (e.last && hit.has(e.id) && order[order.length - 1] !== e.id) {
+      score -= 25
+      notes.push(`${e.name}より後に別の敵に触れる`)
+    }
+  }
   const groups = new Map<string, string[]>()
   for (const e of stage.enemies) if (e.linkGroup) groups.set(e.linkGroup, [...(groups.get(e.linkGroup) ?? []), e.id])
   for (const [name, ids] of groups) {
