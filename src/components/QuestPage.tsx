@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 import { db, type QuestBg } from '../db'
 import { loadImage } from '../lib/image'
-import { bestShots, type ShotType } from '../lib/sim'
+import { bestShots, simulate, type ShotResult, type ShotType } from '../lib/sim'
 import { QUESTS } from '../quests'
 import { ABILITY_LABELS, GIMMICK_LABELS, type AbilityId, type Point } from '../quests/types'
 import { QuestBoard, type PlacedUnit } from './QuestBoard'
@@ -18,6 +18,11 @@ export function QuestPage() {
   const [mines, setMines] = useState(0)
   const [avoidClose, setAvoidClose] = useState(true)
   const [visible, setVisible] = useState([true, true, true])
+  /** 候補: おまかせ。手動: 自分で方向を決める。 */
+  const [manual, setManual] = useState(false)
+  /** 盤面の操作: 駒を置く / 方向を決める（手動のとき） */
+  const [tool, setTool] = useState<'place' | 'aim'>('place')
+  const [angles, setAngles] = useState<number[]>([90, 90, 90, 90])
   const bgKey = `${questId}:${stageNo}`
   const bg = useLiveQuery(() => db.questBg.get(bgKey), [bgKey])
   const setBg = (patch: Partial<QuestBg>) => bg && db.questBg.put({ ...bg, ...patch })
@@ -47,8 +52,21 @@ export function QuestPage() {
     const abilities: AbilityId[] = antiWarp ? ['antiWarp'] : []
     return bestShots(stageForCalc, { from: me, type: types[slot], abilities, mines }, 3, avoidClose)
   }, [stageForCalc, me, types, slot, antiWarp, mines, avoidClose])
-  const place = (p: Point) =>
+  const manualShot = useMemo(() => {
+    if (!manual || !stageForCalc || !me || stageForCalc.layoutPending) return undefined
+    const abilities: AbilityId[] = antiWarp ? ['antiWarp'] : []
+    const angle = (angles[slot] * Math.PI) / 180
+    return { ...simulate(stageForCalc, { from: me, angle, type: types[slot], abilities, mines }), angle } as ShotResult & { angle: number }
+  }, [manual, stageForCalc, me, angles, slot, types, antiWarp, mines])
+  const shownShots = manual ? (manualShot ? [manualShot] : []) : shots
+  const setAngle = (deg: number) => setAngles((a) => a.map((v, i) => (i === slot ? ((Math.round(deg * 10) / 10) % 360 + 360) % 360 : v)))
+  const onBoard = (p: Point) => {
+    if (manual && tool === 'aim') {
+      if (me && Math.hypot(p.x - me.x, p.y - me.y) > 1) setAngle((Math.atan2(p.y - me.y, p.x - me.x) * 180) / Math.PI)
+      return
+    }
     setUnits((us) => [...us.filter((u) => u.slot !== slot), { slot, x: p.x, y: p.y }])
+  }
   if (!quest) return <p className="empty">クエストが登録されていません。</p>
   const stage = quest.stages.find((s) => s.no === stageNo) ?? quest.stages[0]
 
@@ -85,7 +103,7 @@ export function QuestPage() {
       </div>
       {!stage.layoutPending && (
         <div className="panel">
-          <p className="hint">駒を選んで、盤面をタップすると今の位置にその駒を置きます。置いた駒の最適な角度を3本まで線で表示します（黄色が一番おすすめ）。</p>
+          <p className="hint">駒を選んで、盤面をタップするとその位置に駒を置きます。「おまかせ候補」は置いた駒の最適な角度を3本まで線で表示します（黄色が一番おすすめ）。「自分で方向を決める」は、盤面をなぞるか角度の入力で方向を決め、その軌道と点数を表示します。</p>
           <div className="chips">
             {[0, 1, 2, 3].map((i) => (
               <button key={i} className={`chip on-accent ${slot === i ? 'on' : ''}`} onClick={() => setSlot(i)}>
@@ -102,7 +120,25 @@ export function QuestPage() {
             <label className="check"><input type="checkbox" checked={avoidClose} onChange={(e) => setAvoidClose(e.target.checked)} />壁に近い方向を避ける</label>
             <label className="check">地雷所持<input className="num" type="number" min={0} max={9} value={mines} onChange={(e) => setMines(Number(e.target.value))} /></label>
           </div>
-          <QuestBoard stage={stage} units={units} shots={shots} visible={visible} bg={bg} onTap={place} />
+          <div className="chips">
+            <button className={`chip on-accent ${!manual ? 'on' : ''}`} onClick={() => setManual(false)}>おまかせ候補</button>
+            <button className={`chip on-accent ${manual ? 'on' : ''}`} onClick={() => { setManual(true); setTool('aim') }}>自分で方向を決める</button>
+          </div>
+          {manual && (
+            <>
+              <div className="chips">
+                <button className={`chip on-accent ${tool === 'place' ? 'on' : ''}`} onClick={() => setTool('place')}>盤面をタップ：駒を置く</button>
+                <button className={`chip on-accent ${tool === 'aim' ? 'on' : ''}`} onClick={() => setTool('aim')}>盤面をなぞる：方向を決める</button>
+              </div>
+              <div className="row">
+                <button onClick={() => setAngle(angles[slot] - 1)}>−1°</button>
+                <input className="num" type="number" step={0.1} value={angles[slot]} onChange={(e) => setAngle(Number(e.target.value))} />°
+                <button onClick={() => setAngle(angles[slot] + 1)}>＋1°</button>
+                <input type="range" min={0} max={359.9} step={0.1} value={angles[slot]} onChange={(e) => setAngle(Number(e.target.value))} />
+              </div>
+            </>
+          )}
+          <QuestBoard stage={stage} units={units} shots={shownShots} visible={manual ? undefined : visible} bg={bg} drag={manual && tool === 'aim'} onTap={onBoard} />
           <div className="panel">
             <label className="field">
               <span>背景（ゲームのステージのスクショ。この端末にだけ保存されます）</span>
@@ -118,15 +154,16 @@ export function QuestPage() {
               </>
             )}
           </div>
-          {shots.map((s, i) => (
+          {shownShots.map((s, i) => (
             <label key={i} className="check">
               <input
                 type="checkbox"
-                checked={visible[i] !== false}
+                checked={manual || visible[i] !== false}
+                disabled={manual}
                 onChange={(e) => setVisible((v) => v.map((x, j) => (j === i ? e.target.checked : x)))}
               />
               <span className="hint">
-                {i + 1}本目：角度{Math.round(((s.angle * 180) / Math.PI + 360) % 360)}°　点数{Math.round(s.score)}　当たり：{s.hitEnemies.length}体／壁{s.wallsTouched}面／地雷{s.minesCollected}個
+                {manual ? '手動' : `${i + 1}本目`}：角度{Math.round(((s.angle * 180) / Math.PI + 360) % 360)}°　点数{Math.round(s.score)}　当たり：{s.hitEnemies.length}体／壁{s.wallsTouched}面／地雷{s.minesCollected}個
                 {s.notes.length > 0 && `　${s.notes.join('、')}`}
               </span>
             </label>
