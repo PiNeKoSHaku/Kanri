@@ -21,6 +21,8 @@ export interface ShotResult {
   minesCollected: number
   warped: boolean
   wallsTouched: number
+  /** 打ってから最初に壁に当たるまでの距離。短いと、壁側へ正確に打つのが難しい。 */
+  firstWallDist: number
   score: number
   notes: string[]
 }
@@ -52,16 +54,19 @@ export function simulate(stage: Stage, shot: ShotInput): ShotResult {
   const total = shot.length ?? DEFAULT_LENGTH
   const antiWarp = shot.abilities.includes('antiWarp')
   let hitPointLast = 0
+  let firstWallDist = Infinity
 
   for (let d = 0; d < total; d += STEP) {
     x += dx * STEP
     y += dy * STEP
     let bent = false
+    const wallsBefore = sides.size
     if (x < r) { x = r; dx = Math.abs(dx); sides.add('left'); bent = true }
     if (x > BOARD.width - r) { x = BOARD.width - r; dx = -Math.abs(dx); sides.add('right'); bent = true }
     if (y < r) { y = r; dy = Math.abs(dy); sides.add('top'); bent = true }
     if (y > BOARD.height - r) { y = BOARD.height - r; dy = -Math.abs(dy); sides.add('bottom'); bent = true }
 
+    if (sides.size > wallsBefore && firstWallDist === Infinity) firstWallDist = d
     stage.objects.forEach((o, i) => {
       if (o.type === 'mine' && !taken.has(i) && Math.hypot(x - o.x, y - o.y) < r + 2) {
         taken.add(i)
@@ -128,19 +133,28 @@ export function simulate(stage: Stage, shot: ShotInput): ShotResult {
   if (collected > 0) score += collected * 3
   if (bookAfterMines.length) notes.push(`地雷${mines}個持ちで本に当たる`)
   if (warped) score -= 15
-  return { path, hitEnemies: [...hit], minesCollected: collected, warped, wallsTouched: sides.size, score, notes }
+  return { path, hitEnemies: [...hit], minesCollected: collected, warped, wallsTouched: sides.size, firstWallDist, score, notes }
 }
 
 /** 全方向を試して、点数の高い順に上位を返す。近い角度は1本にまとめる。 */
-export function bestShots(stage: Stage, base: Omit<ShotInput, 'angle'>, count = 3): (ShotResult & { angle: number })[] {
+/** 最初の壁までの距離がこれより短い方向は、壁に近すぎて狙いにくいので避ける。 */
+export const CLOSE_WALL = 15
+
+export function bestShots(
+  stage: Stage,
+  base: Omit<ShotInput, 'angle'>,
+  count = 3,
+  avoidCloseWall = false,
+): (ShotResult & { angle: number })[] {
   const all: (ShotResult & { angle: number })[] = []
   for (let deg = 0; deg < 360; deg += 1) {
     const angle = (deg * Math.PI) / 180
     all.push({ ...simulate(stage, { ...base, angle }), angle })
   }
   all.sort((a, b) => b.score - a.score)
+  const usable = avoidCloseWall ? all.filter((s) => s.firstWallDist >= CLOSE_WALL) : all
   const picked: typeof all = []
-  for (const s of all) {
+  for (const s of usable) {
     if (picked.every((p) => Math.abs(angleDiff(p.angle, s.angle)) > (8 * Math.PI) / 180)) picked.push(s)
     if (picked.length >= count) break
   }
