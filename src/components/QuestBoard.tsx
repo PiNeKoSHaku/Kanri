@@ -1,3 +1,4 @@
+import type { QuestBg } from '../db'
 import { BOARD, UNIT_RADIUS, type Point, type Stage } from '../quests/types'
 import type { ShotResult } from '../lib/sim'
 
@@ -14,11 +15,12 @@ interface Props {
   shots: (ShotResult & { angle: number })[]
   /** 表示する候補の番号（0始まり）。指定がなければすべて表示。 */
   visible?: boolean[]
+  bg?: QuestBg
   onTap: (p: Point) => void
 }
 
 /** 盤面のSVG。クリック/タップした位置を盤面座標で返す。 */
-export function QuestBoard({ stage, units, shots, visible, onTap }: Props) {
+export function QuestBoard({ stage, units, shots, visible, bg, onTap }: Props) {
   const tap = (e: React.PointerEvent<SVGSVGElement>) => {
     const svg = e.currentTarget
     const rect = svg.getBoundingClientRect()
@@ -34,6 +36,17 @@ export function QuestBoard({ stage, units, shots, visible, onTap }: Props) {
       onPointerDown={tap}
     >
       <rect width={BOARD.width} height={BOARD.height} fill="#3a3a44" />
+      {bg && (
+        <image
+          href={bg.image}
+          x={0}
+          y={-(bg.top / 100) * ((BOARD.height * 100) / bg.shown)}
+          width={BOARD.width}
+          height={(BOARD.height * 100) / bg.shown}
+          preserveAspectRatio="none"
+          opacity={0.9}
+        />
+      )}
       {stage.objects.map((o, i) =>
         o.type === 'warp' ? (
           <circle key={i} cx={o.x} cy={o.y} r={o.r} fill="#6b2fd1" opacity={0.85} />

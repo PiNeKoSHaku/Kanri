@@ -1,4 +1,7 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
+import { db, type QuestBg } from '../db'
+import { loadImage } from '../lib/image'
 import { bestShots, type ShotType } from '../lib/sim'
 import { QUESTS } from '../quests'
 import { ABILITY_LABELS, GIMMICK_LABELS, type AbilityId, type Point } from '../quests/types'
@@ -14,6 +17,25 @@ export function QuestPage() {
   const [antiWarp, setAntiWarp] = useState(false)
   const [mines, setMines] = useState(0)
   const [visible, setVisible] = useState([true, true, true])
+  const bgKey = `${questId}:${stageNo}`
+  const bg = useLiveQuery(() => db.questBg.get(bgKey), [bgKey])
+  const setBg = (patch: Partial<QuestBg>) => bg && db.questBg.put({ ...bg, ...patch })
+  const uploadBg = async (file?: File) => {
+    if (!file) return
+    const img = await loadImage(file)
+    const k = Math.min(1, 900 / img.naturalWidth)
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(img.naturalWidth * k)
+    canvas.height = Math.round(img.naturalHeight * k)
+    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
+    const tall = img.naturalHeight / img.naturalWidth > 1.9
+    await db.questBg.put({
+      key: bgKey,
+      image: canvas.toDataURL('image/jpeg', 0.82),
+      top: tall ? 8 : 0,
+      shown: tall ? 72 : 100,
+    })
+  }
   const stageForCalc = quest?.stages.find((s) => s.no === stageNo) ?? quest?.stages[0]
   const me = units.find((u) => u.slot === slot)
   const shots = useMemo(() => {
@@ -75,7 +97,20 @@ export function QuestPage() {
             <label className="check"><input type="checkbox" checked={antiWarp} onChange={(e) => setAntiWarp(e.target.checked)} />アンチワープ</label>
             <label className="check">地雷所持<input className="num" type="number" min={0} max={9} value={mines} onChange={(e) => setMines(Number(e.target.value))} /></label>
           </div>
-          <QuestBoard stage={stage} units={units} shots={shots} visible={visible} onTap={place} />
+          <QuestBoard stage={stage} units={units} shots={shots} visible={visible} bg={bg} onTap={place} />
+          <div className="panel">
+            <label className="field">
+              <span>背景（ゲームのステージのスクショ。この端末にだけ保存されます）</span>
+              <input type="file" accept="image/*" onChange={(e) => uploadBg(e.target.files?.[0])} />
+            </label>
+            {bg && (
+              <>
+                <label className="row">上端 {bg.top}%<input type="range" min={0} max={30} step={0.5} value={bg.top} onChange={(e) => setBg({ top: Number(e.target.value) })} /></label>
+                <label className="row">縦の範囲 {bg.shown}%<input type="range" min={40} max={100} step={0.5} value={bg.shown} onChange={(e) => setBg({ shown: Number(e.target.value) })} /></label>
+                <button className="danger" onClick={() => db.questBg.delete(bgKey)}>背景を消す</button>
+              </>
+            )}
+          </div>
           {shots.map((s, i) => (
             <label key={i} className="check">
               <input
