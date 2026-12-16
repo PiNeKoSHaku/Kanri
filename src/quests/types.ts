@@ -5,7 +5,7 @@
  * 単位は「盤面の幅を100」としたときの大きさで、端末の画面サイズには依存しない。
  * 盤面の縦横比はスクショから合わせる（最初は目安の値）。
  */
-export const BOARD = { width: 100, height: 120 } as const
+export const BOARD = { width: 100, height: 112 } as const
 
 /** 自分の駒の半径（盤面の幅100に対して）。実際のプレイと比べて調整する。 */
 export const UNIT_RADIUS = 4.5
