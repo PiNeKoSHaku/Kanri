@@ -32,8 +32,9 @@ export function QuestPage() {
     await db.questBg.put({
       key: bgKey,
       image: canvas.toDataURL('image/jpeg', 0.82),
-      top: tall ? 8 : 0,
-      shown: tall ? 72 : 100,
+      // iPhoneの縦長スクショ（828×1792）で盤面が上から約11%、縦の約58%を占める
+      top: tall ? 11.4 : 0,
+      shown: tall ? 57.8 : 100,
     })
   }
   const stageForCalc = quest?.stages.find((s) => s.no === stageNo) ?? quest?.stages[0]
