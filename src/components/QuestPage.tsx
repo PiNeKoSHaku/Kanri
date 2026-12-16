@@ -13,6 +13,7 @@ export function QuestPage() {
   const [types, setTypes] = useState<ShotType[]>(['pierce', 'pierce', 'pierce', 'pierce'])
   const [antiWarp, setAntiWarp] = useState(false)
   const [mines, setMines] = useState(0)
+  const [visible, setVisible] = useState([true, true, true])
   const stageForCalc = quest?.stages.find((s) => s.no === stageNo) ?? quest?.stages[0]
   const me = units.find((u) => u.slot === slot)
   const shots = useMemo(() => {
@@ -74,12 +75,19 @@ export function QuestPage() {
             <label className="check"><input type="checkbox" checked={antiWarp} onChange={(e) => setAntiWarp(e.target.checked)} />アンチワープ</label>
             <label className="check">地雷所持<input className="num" type="number" min={0} max={9} value={mines} onChange={(e) => setMines(Number(e.target.value))} /></label>
           </div>
-          <QuestBoard stage={stage} units={units} shots={shots} onTap={place} />
+          <QuestBoard stage={stage} units={units} shots={shots} visible={visible} onTap={place} />
           {shots.map((s, i) => (
-            <p key={i} className="hint">
-              {i + 1}本目：角度{Math.round(((s.angle * 180) / Math.PI + 360) % 360)}°　点数{Math.round(s.score)}　当たり：{s.hitEnemies.length}体／壁{s.wallsTouched}面／地雷{s.minesCollected}個
-              {s.notes.length > 0 && `　${s.notes.join('、')}`}
-            </p>
+            <label key={i} className="check">
+              <input
+                type="checkbox"
+                checked={visible[i] !== false}
+                onChange={(e) => setVisible((v) => v.map((x, j) => (j === i ? e.target.checked : x)))}
+              />
+              <span className="hint">
+                {i + 1}本目：角度{Math.round(((s.angle * 180) / Math.PI + 360) % 360)}°　点数{Math.round(s.score)}　当たり：{s.hitEnemies.length}体／壁{s.wallsTouched}面／地雷{s.minesCollected}個
+                {s.notes.length > 0 && `　${s.notes.join('、')}`}
+              </span>
+            </label>
           ))}
           <p className="hint">角度は右が0°、下が90°です。軌道は近似で、実際のゲームとずれることがあります。</p>
         </div>
