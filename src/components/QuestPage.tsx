@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { db, type QuestBg } from '../db'
 import { loadImage } from '../lib/image'
 import { bestShots, simulate, type ShotResult, type ShotType } from '../lib/sim'
@@ -25,6 +25,12 @@ export function QuestPage() {
   const [angles, setAngles] = useState<number[]>([90, 90, 90, 90])
   const bgKey = `${questId}:${stageNo}`
   const bg = useLiveQuery(() => db.questBg.get(bgKey), [bgKey])
+  useEffect(() => {
+    if (!bg || bg.aspect) return
+    const img = new Image()
+    img.onload = () => db.questBg.put({ ...bg, aspect: img.naturalHeight / img.naturalWidth })
+    img.src = bg.image
+  }, [bg])
   const setBg = (patch: Partial<QuestBg>) => bg && db.questBg.put({ ...bg, ...patch })
   const uploadBg = async (file?: File) => {
     if (!file) return
@@ -43,6 +49,7 @@ export function QuestPage() {
       shown: tall ? 49 : 100,
       left: tall ? 3.1 : 0,
       wshown: tall ? 92.9 : 100,
+      aspect: canvas.height / canvas.width,
     })
   }
   const stageForCalc = quest?.stages.find((s) => s.no === stageNo) ?? quest?.stages[0]
@@ -141,15 +148,14 @@ export function QuestPage() {
           <QuestBoard stage={stage} units={units} shots={shownShots} visible={manual ? undefined : visible} bg={bg} drag={manual && tool === 'aim'} onTap={onBoard} />
           <div className="panel">
             <label className="field">
-              <span>背景（ゲームのステージのスクショ。この端末にだけ保存されます）</span>
+              <span>背景（ゲームのステージのスクショ。写真はそのままの大きさで表示し、盤面を壁の内側に重ねます。この端末にだけ保存されます）</span>
               <input type="file" accept="image/*" onChange={(e) => uploadBg(e.target.files?.[0])} />
             </label>
             {bg && (
               <>
-                <label className="row">上端 {bg.top}%<input type="range" min={0} max={30} step={0.5} value={bg.top} onChange={(e) => setBg({ top: Number(e.target.value) })} /></label>
-                <label className="row">左端 {bg.left ?? 0}%<input type="range" min={0} max={20} step={0.1} value={bg.left ?? 0} onChange={(e) => setBg({ left: Number(e.target.value) })} /></label>
-                <label className="row">横の範囲 {bg.wshown ?? 100}%<input type="range" min={60} max={100} step={0.1} value={bg.wshown ?? 100} onChange={(e) => setBg({ wshown: Number(e.target.value) })} /></label>
-                <label className="row">縦の範囲 {bg.shown}%<input type="range" min={40} max={100} step={0.5} value={bg.shown} onChange={(e) => setBg({ shown: Number(e.target.value) })} /></label>
+                <label className="row">盤面の上端 {bg.top}%<input type="range" min={0} max={50} step={0.1} value={bg.top} onChange={(e) => setBg({ top: Number(e.target.value) })} /></label>
+                <label className="row">盤面の左端 {bg.left ?? 0}%<input type="range" min={0} max={30} step={0.1} value={bg.left ?? 0} onChange={(e) => setBg({ left: Number(e.target.value) })} /></label>
+                <label className="row">盤面の大きさ {bg.wshown ?? 100}%<input type="range" min={40} max={100} step={0.1} value={bg.wshown ?? 100} onChange={(e) => setBg({ wshown: Number(e.target.value) })} /></label>
                 <button className="danger" onClick={() => db.questBg.delete(bgKey)}>背景を消す</button>
               </>
             )}
