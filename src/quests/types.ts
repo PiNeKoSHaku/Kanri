@@ -73,6 +73,10 @@ export interface Enemy {
   avoid?: boolean
   /** 同じ名前の敵は、1発で全部に触れる（同時処理する）と点数が上がる */
   linkGroup?: string
+  /** この敵より先に触れておきたい敵のid（ダメージリンクで先に触れた敵を巻き込むため） */
+  after?: string[]
+  /** 1発の中で最後に触れたい（ダメージリンクで、触れた敵にダメージを分けるため） */
+  last?: boolean
   note?: string
 }
 
