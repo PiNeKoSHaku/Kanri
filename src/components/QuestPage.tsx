@@ -16,6 +16,7 @@ export function QuestPage() {
   const [types, setTypes] = useState<ShotType[]>(['pierce', 'pierce', 'pierce', 'pierce'])
   const [antiWarp, setAntiWarp] = useState(false)
   const [mines, setMines] = useState(0)
+  const [avoidClose, setAvoidClose] = useState(true)
   const [visible, setVisible] = useState([true, true, true])
   const bgKey = `${questId}:${stageNo}`
   const bg = useLiveQuery(() => db.questBg.get(bgKey), [bgKey])
@@ -44,8 +45,8 @@ export function QuestPage() {
   const shots = useMemo(() => {
     if (!stageForCalc || !me || stageForCalc.layoutPending) return []
     const abilities: AbilityId[] = antiWarp ? ['antiWarp'] : []
-    return bestShots(stageForCalc, { from: me, type: types[slot], abilities, mines })
-  }, [stageForCalc, me, types, slot, antiWarp, mines])
+    return bestShots(stageForCalc, { from: me, type: types[slot], abilities, mines }, 3, avoidClose)
+  }, [stageForCalc, me, types, slot, antiWarp, mines, avoidClose])
   const place = (p: Point) =>
     setUnits((us) => [...us.filter((u) => u.slot !== slot), { slot, x: p.x, y: p.y }])
   if (!quest) return <p className="empty">クエストが登録されていません。</p>
@@ -98,6 +99,7 @@ export function QuestPage() {
               <option value="bounce">反射</option>
             </select>
             <label className="check"><input type="checkbox" checked={antiWarp} onChange={(e) => setAntiWarp(e.target.checked)} />アンチワープ</label>
+            <label className="check"><input type="checkbox" checked={avoidClose} onChange={(e) => setAvoidClose(e.target.checked)} />壁に近い方向を避ける</label>
             <label className="check">地雷所持<input className="num" type="number" min={0} max={9} value={mines} onChange={(e) => setMines(Number(e.target.value))} /></label>
           </div>
           <QuestBoard stage={stage} units={units} shots={shots} visible={visible} bg={bg} onTap={place} />
