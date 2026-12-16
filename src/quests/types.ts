@@ -90,8 +90,6 @@ export type WallSide = 'top' | 'right' | 'bottom' | 'left'
 
 export interface Stage {
   no: number
-  /** 盤面の高さ（幅=100）の上書き。通常は全ステージ共通の BOARD.height を使う。 */
-  boardHeight?: number
   /** 「中ボス」「ボス1」など */
   label?: string
   enemies: Enemy[]
@@ -126,5 +124,3 @@ export interface Quest {
   stages: Stage[]
   sources?: string[]
 }
-
-export const boardHeightOf = (stage: Pick<Stage, 'boardHeight'>) => stage.boardHeight ?? BOARD.height

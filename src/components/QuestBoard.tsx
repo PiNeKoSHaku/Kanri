@@ -1,5 +1,5 @@
 import type { QuestBg } from '../db'
-import { BOARD, UNIT_RADIUS, boardHeightOf, type Point, type Stage } from '../quests/types'
+import { BOARD, UNIT_RADIUS, type Point, type Stage } from '../quests/types'
 import type { ShotResult } from '../lib/sim'
 
 export interface PlacedUnit extends Point {
@@ -21,7 +21,7 @@ interface Props {
 
 /** 盤面のSVG。クリック/タップした位置を盤面座標で返す。 */
 export function QuestBoard({ stage, units, shots, visible, bg, onTap }: Props) {
-  const H = boardHeightOf(stage)
+  const H = BOARD.height
   const tap = (e: React.PointerEvent<SVGSVGElement>) => {
     const svg = e.currentTarget
     const rect = svg.getBoundingClientRect()
