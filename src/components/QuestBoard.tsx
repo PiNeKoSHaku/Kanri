@@ -16,11 +16,13 @@ interface Props {
   /** 表示する候補の番号（0始まり）。指定がなければすべて表示。 */
   visible?: boolean[]
   bg?: QuestBg
+  /** trueのとき、押したまま動かしても位置を返す（方向をなぞって決めるため） */
+  drag?: boolean
   onTap: (p: Point) => void
 }
 
 /** 盤面のSVG。クリック/タップした位置を盤面座標で返す。 */
-export function QuestBoard({ stage, units, shots, visible, bg, onTap }: Props) {
+export function QuestBoard({ stage, units, shots, visible, bg, drag, onTap }: Props) {
   const H = BOARD.height
   const tap = (e: React.PointerEvent<SVGSVGElement>) => {
     const svg = e.currentTarget
@@ -34,7 +36,9 @@ export function QuestBoard({ stage, units, shots, visible, bg, onTap }: Props) {
     <svg
       viewBox={`0 0 ${BOARD.width} ${H}`}
       className="quest-board"
+      style={drag ? { touchAction: 'none' } : undefined}
       onPointerDown={tap}
+      onPointerMove={(e) => drag && e.buttons === 1 && tap(e)}
     >
       <rect width={BOARD.width} height={H} fill="#3a3a44" />
       {bg && (
