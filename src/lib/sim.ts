@@ -26,7 +26,8 @@ export interface ShotResult {
 }
 
 const STEP = 0.5
-const DEFAULT_LENGTH = 320
+/** 盤面1往復ぶん(約100)×反射2回ぶん伸ばして 320 → 520 */
+const DEFAULT_LENGTH = 520
 
 /** ヒットチャージウォール：触れた面数ごとの倍率 */
 const CHARGE = [1, 1, 2, 10, 25]
@@ -93,7 +94,7 @@ export function simulate(stage: Stage, shot: ShotInput): ShotResult {
             }
             if (mines > 0) bookAfterMines.push(e.id)
           } else if (e.avoid) {
-            score -= 20
+            score -= 150
           } else {
             score += 4
           }
