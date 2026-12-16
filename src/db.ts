@@ -61,11 +61,24 @@ export interface QuestBg {
   wshown?: number
 }
 
+/** 自分で保存したルート。ステージごとに複数持てる。 */
+export interface SavedRoute {
+  id: number
+  /** `${クエストid}:${ステージ番号}` */
+  key: string
+  name: string
+  note?: string
+  units: { slot: number; x: number; y: number }[]
+  shots: { slot: number; angle: number; type?: 'pierce' | 'bounce' }[]
+  createdAt: number
+}
+
 export const db = new Dexie('kanri') as Dexie & {
   monsters: EntityTable<Monster, 'id'>
   photos: EntityTable<Photo, 'id'>
   owned: EntityTable<OwnedMonster, 'id'>
   questBg: EntityTable<QuestBg, 'key'>
+  routes: EntityTable<SavedRoute, 'id'>
 }
 
 db.version(1).stores({
@@ -108,3 +121,4 @@ db.version(2)
 db.version(3).stores({ zukan: null })
 
 db.version(4).stores({ questBg: 'key' })
+db.version(5).stores({ routes: '++id, key' })

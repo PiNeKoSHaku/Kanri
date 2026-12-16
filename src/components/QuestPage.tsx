@@ -1,10 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useState } from 'react'
-import { db, type QuestBg } from '../db'
+import { db, type QuestBg, type SavedRoute } from '../db'
 import { loadImage } from '../lib/image'
 import { bestShots, simulate, type ShotResult, type ShotType } from '../lib/sim'
 import { QUESTS } from '../quests'
-import { ABILITY_LABELS, GIMMICK_LABELS, type AbilityId, type Point } from '../quests/types'
+import { ABILITY_LABELS, GIMMICK_LABELS, type AbilityId, type Point, type Route } from '../quests/types'
 import { QuestBoard, type PlacedUnit } from './QuestBoard'
 
 export function QuestPage() {
@@ -51,6 +51,28 @@ export function QuestPage() {
       wshown: tall ? 92.9 : 100,
       aspect: canvas.height / canvas.width,
     })
+  }
+  const saved = useLiveQuery(() => db.routes.where('key').equals(bgKey).toArray(), [bgKey])
+  const [routeName, setRouteName] = useState('')
+  const loadRoute = (r: Route) => {
+    setUnits(r.units.map((u) => ({ slot: u.slot, x: u.x, y: u.y })))
+    setAngles((a) => a.map((v, i) => r.shots.find((x) => x.slot === i)?.angle ?? v))
+    setTypes((t) => t.map((v, i) => r.shots.find((x) => x.slot === i)?.type ?? v))
+    const first = r.shots[0]
+    if (first) setSlot(first.slot)
+    setManual(true)
+    setTool('aim')
+  }
+  const saveRoute = async () => {
+    if (units.length === 0) return
+    await db.routes.add({
+      key: bgKey,
+      name: routeName.trim() || `ルート${(saved?.length ?? 0) + 1}`,
+      units: units.map((u) => ({ slot: u.slot, x: Math.round(u.x * 10) / 10, y: Math.round(u.y * 10) / 10 })),
+      shots: units.map((u) => ({ slot: u.slot, angle: angles[u.slot], type: types[u.slot] })),
+      createdAt: Date.now(),
+    })
+    setRouteName('')
   }
   const stageForCalc = quest?.stages.find((s) => s.no === stageNo) ?? quest?.stages[0]
   const me = units.find((u) => u.slot === slot)
@@ -159,6 +181,29 @@ export function QuestPage() {
                 <button className="danger" onClick={() => db.questBg.delete(bgKey)}>背景を消す</button>
               </>
             )}
+          </div>
+          <div className="panel">
+            <h2>ルート集</h2>
+            {(stage.routes ?? []).map((r) => (
+              <div key={r.name} className="row between">
+                <span>{r.name}{r.note && <small>　{r.note}</small>}</span>
+                <button onClick={() => loadRoute(r)}>盤面に出す</button>
+              </div>
+            ))}
+            {(saved ?? []).map((r: SavedRoute) => (
+              <div key={r.id} className="row between">
+                <span>{r.name}（自分で保存）</span>
+                <span className="row">
+                  <button onClick={() => loadRoute(r)}>盤面に出す</button>
+                  <button className="danger" onClick={() => db.routes.delete(r.id)}>削除</button>
+                </span>
+              </div>
+            ))}
+            {(stage.routes ?? []).length === 0 && (saved ?? []).length === 0 && <p className="hint">まだルートがありません。駒を置いて、手動で方向を決めてから保存できます。</p>}
+            <div className="row">
+              <input value={routeName} placeholder="ルートの名前（空でもよい）" onChange={(e) => setRouteName(e.target.value)} />
+              <button className="primary" onClick={saveRoute} disabled={units.length === 0}>今の駒と角度を保存</button>
+            </div>
           </div>
           {shownShots.map((s, i) => (
             <label key={i} className="check">
