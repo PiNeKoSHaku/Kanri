@@ -12,11 +12,13 @@ interface Props {
   stage: Stage
   units: PlacedUnit[]
   shots: (ShotResult & { angle: number })[]
+  /** 表示する候補の番号（0始まり）。指定がなければすべて表示。 */
+  visible?: boolean[]
   onTap: (p: Point) => void
 }
 
 /** 盤面のSVG。クリック/タップした位置を盤面座標で返す。 */
-export function QuestBoard({ stage, units, shots, onTap }: Props) {
+export function QuestBoard({ stage, units, shots, visible, onTap }: Props) {
   const tap = (e: React.PointerEvent<SVGSVGElement>) => {
     const svg = e.currentTarget
     const rect = svg.getBoundingClientRect()
@@ -47,7 +49,7 @@ export function QuestBoard({ stage, units, shots, onTap }: Props) {
           <text x={e.x} y={e.y + 1.2} textAnchor="middle" fontSize={3.2} fill="#fff">{e.name}</text>
         </g>
       ))}
-      {shots.map((s, i) => (
+      {shots.map((s, i) => (visible?.[i] === false ? null : (
         <polyline
           key={i}
           points={s.path.map((p) => `${p.x},${p.y}`).join(' ')}
@@ -56,7 +58,7 @@ export function QuestBoard({ stage, units, shots, onTap }: Props) {
           strokeWidth={i === 0 ? 1.2 : 0.7}
           strokeLinejoin="round"
         />
-      ))}
+      )))}
       {units.map((u) => (
         <g key={u.slot}>
           <circle cx={u.x} cy={u.y} r={UNIT_RADIUS} fill={COLORS[u.slot]} stroke="#fff" strokeWidth={0.6} />
